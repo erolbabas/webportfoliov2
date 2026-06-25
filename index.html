@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>VALANGELO EROL F. BABAS | DEV_OS v1.0</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-container": "#c4abff",
+            "on-primary": "#00363a",
+            "error-container": "#93000a",
+            "tertiary-fixed-dim": "#e9c400",
+            "on-primary-fixed-variant": "#004f54",
+            "on-primary-container": "#006a71",
+            "arcade-pink": "#FF00FF",
+            "secondary": "#d0bcff",
+            "abyss-black": "#08041A",
+            "surface-variant": "#342a6e",
+            "secondary-container": "#5721bb",
+            "tertiary-fixed": "#ffe16d",
+            "on-tertiary": "#3a3000",
+            "primary-fixed-dim": "#00dbe7",
+            "primary": "#e1fdff",
+            "on-error-container": "#ffdad6",
+            "on-surface-variant": "#b9cacb",
+            "matrix-lime": "#39FF14",
+            "surface-indigo": "#2E1A8A",
+            "inverse-primary": "#00696f",
+            "surface-container": "#1f1158",
+            "primary-fixed": "#74f5ff",
+            "secondary-fixed": "#e9ddff",
+            "outline": "#849495",
+            "secondary-fixed-dim": "#d0bcff",
+            "primary-container": "#00f2ff",
+            "on-tertiary-fixed": "#221b00",
+            "tertiary-container": "#ffd81d",
+            "surface-bright": "#392f73",
+            "surface-dim": "#12004d",
+            "on-secondary-fixed-variant": "#541db8",
+            "on-background": "#e5deff",
+            "outline-variant": "#3a494b",
+            "inverse-on-surface": "#30256a",
+            "error": "#ffb4ab",
+            "surface-container-lowest": "#0d003f",
+            "surface-container-high": "#291e63",
+            "tertiary": "#fff6e4",
+            "on-tertiary-container": "#715e00",
+            "on-secondary-fixed": "#23005c",
+            "surface-tint": "#00dbe7",
+            "on-tertiary-fixed-variant": "#544600",
+            "on-surface": "#e5deff",
+            "inverse-surface": "#e5deff",
+            "surface": "#12004d",
+            "surface-container-highest": "#342a6e",
+            "surface-container-low": "#1a0c54",
+            "background": "#12004d",
+            "on-error": "#690005",
+            "on-secondary": "#3c0091",
+            "on-primary-fixed": "#002022"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin-desktop": "64px",
+            "unit": "4px",
+            "gutter": "24px",
+            "max-width": "1280px",
+            "margin-mobile": "16px"
+          },
+          "fontFamily": {
+            "label-sm": ["JetBrains Mono"],
+            "label-lg": ["JetBrains Mono"],
+            "display-lg-mobile": ["Space Grotesk"],
+            "headline-md": ["Space Grotesk"],
+            "display-lg": ["Space Grotesk"],
+            "headline-lg": ["Space Grotesk"],
+            "body-md": ["JetBrains Mono"],
+            "body-lg": ["JetBrains Mono"]
+          },
+          "fontSize": {
+            "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+            "label-lg": ["14px", {"lineHeight": "20px", "fontWeight": "700"}],
+            "display-lg-mobile": ["40px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+            "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+            "display-lg": ["72px", {"lineHeight": "80px", "letterSpacing": "-0.04em", "fontWeight": "700"}],
+            "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+            "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+            "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      background-color: #08041A;
+      color: #e5deff;
+      overflow-x: hidden;
+    }
+
+    .scanline-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 50%,
+        rgba(0, 0, 0, 0.1) 50%
+      );
+      background-size: 100% 4px;
+      pointer-events: none;
+      z-index: 100;
+      opacity: 0.3;
+    }
+
+    .crt-flicker {
+      animation: flicker 0.15s infinite;
+    }
+
+    @keyframes flicker {
+      0% { opacity: 0.98; }
+      50% { opacity: 1; }
+      100% { opacity: 0.99; }
+    }
+
+    .neon-border {
+      border: 1px solid #00f2ff;
+      box-shadow: 0 0 10px rgba(0, 242, 255, 0.3), inset 0 0 10px rgba(0, 242, 255, 0.1);
+    }
+
+    .neon-border-pink {
+      border: 1px solid #FF00FF;
+      box-shadow: 0 0 10px rgba(255, 0, 255, 0.3), inset 0 0 10px rgba(255, 0, 255, 0.1);
+    }
+
+    .glow-text-lime {
+      text-shadow: 0 0 8px rgba(57, 255, 20, 0.6);
+    }
+
+    .pixel-grid {
+      background-image: 
+        linear-gradient(rgba(46, 26, 138, 0.3) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(46, 26, 138, 0.3) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .terminal-cursor {
+      display: inline-block;
+      width: 10px;
+      height: 1.2em;
+      background-color: #39FF14;
+      animation: blink 1s step-end infinite;
+      vertical-align: middle;
+      margin-left: 4px;
+    }
+
+    @keyframes blink {
+      from, to { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .glitch-hover:hover {
+      animation: glitch 0.3s cubic-bezier(.25,.46,.45,.94) both infinite;
+    }
+
+    @keyframes glitch {
+      0% { transform: translate(0); }
+      20% { transform: translate(-2px, 2px); }
+      40% { transform: translate(-2px, -2px); }
+      60% { transform: translate(2px, 2px); }
+      80% { transform: translate(2px, -2px); }
+      100% { transform: translate(0); }
+    }
+  </style>
+</head>
+<body class="font-body-md">
+<div class="scanline-overlay"></div>
+<!-- TopNavBar (Shared Component) -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-desktop py-4 bg-abyss-black/80 border-b border-matrix-lime shadow-[0_0_15px_rgba(57,255,20,0.3)] backdrop-blur-md">
+<div class="font-headline-md text-headline-md font-bold text-matrix-lime tracking-tighter">DEV_OS v1.0</div>
+<nav class="hidden md:flex gap-8">
+<a class="font-label-lg text-label-lg uppercase text-matrix-lime border-b-2 border-matrix-lime pb-1 hover:text-arcade-pink transition-all" href="#hero">HERO</a>
+<a class="font-label-lg text-label-lg uppercase text-on-surface-variant hover:text-arcade-pink transition-all" href="#projects">LOG</a>
+<a class="font-label-lg text-label-lg uppercase text-on-surface-variant hover:text-arcade-pink transition-all" href="#tools">SLOTS</a>
+<a class="font-label-lg text-label-lg uppercase text-on-surface-variant hover:text-arcade-pink transition-all" href="#contact">REQUEST</a>
+</nav>
+<button class="bg-primary-container text-on-primary-container px-6 py-2 font-label-lg text-label-lg uppercase font-bold active:scale-95 duration-75 hover:glow-sm transition-all shadow-[0_0_10px_#00f2ff]">
+      START_SESSION
+    </button>
+</header>
+<main>
+<!-- 1. Hero HUD -->
+<section class="relative min-h-screen w-full flex items-center justify-center overflow-hidden pt-20" id="hero">
+<!-- Background Image with Shader Overlay -->
+<div class="absolute inset-0 z-0">
+<div class="w-full h-full bg-cover bg-center opacity-40 grayscale-[0.5] brightness-[0.4]" style="background-image: url('https://lh3.googleusercontent.com/aida/AP1WRLv9ZNf7xwDiixDKvQYBvOrlqp4AQ8EVhrYGPtUBVCPfUAFr078CyKm3DAGhMCSxsbcXwThC2s96DLU0XDxvKWlSN2HWZJD6lgkEto5TP61MuGlBh9XRT-HtwsVKwdQ0QjERN4yehF9UYFQPRttnx4invpMT5Tyr3fi3RaBEFVk2qN-GFVRCbigQDEeubDicCBJP5P00MJmkOQFD4aY430DuLMvrRQ9MMMAfc6CoW_M_6C7ef6BY6oGYnxs')"></div>
+
+</div>
+<div class="relative z-10 w-full max-w-max-width px-margin-desktop flex flex-col md:flex-row items-center gap-12">
+<!-- Character Sprite -->
+<div class="w-full md:w-1/2 flex justify-center items-end">
+<div class="relative group">
+<div class="absolute -inset-4 bg-primary/10 blur-2xl group-hover:bg-primary/20 transition-all duration-500"></div>
+<img alt="Valangelo Erol F. Babas" class="relative w-full max-w-[500px] h-auto object-contain drop-shadow-[0_0_30px_rgba(0,219,231,0.4)] crt-flicker" src="https://lh3.googleusercontent.com/aida/AP1WRLvUVIXJXAGHYOlzCnD0DRSRCJ-FcV0DupQ5EoVekNAXjvY7Kb5MU7iT-4BYddkbTLc0tUhaStnH7bekPK7fqJXJr-wxbxitH5xcKsAlrUHbY4Li9SMY5KWAuC7a3i7XX5qDI--9eE9vIiceqSlx5Sf8f0cM8h2SSeAG6hPTtpybjfw-Y6lhG-HUn1XU_7FJobmxBpWEUh_x3Ylxyb7LZ5UcliqtyZ0qU4Vua9IjxV_7q4NRj2e_FVRGGAw"/>
+</div>
+</div>
+<!-- Headline & CTA -->
+<div class="w-full md:w-1/2 text-center md:text-left flex flex-col items-center md:items-start">
+<div class="bg-surface-container/80 backdrop-blur-sm p-8 neon-border relative overflow-hidden group">
+<div class="absolute top-0 left-0 w-full h-1 bg-primary/50 group-hover:w-1/2 transition-all duration-700"></div>
+<h1 class="font-display-lg text-display-lg-mobile md:text-display-lg text-primary tracking-tighter leading-none mb-4">
+              VALANGELO EROL F. BABAS
+            </h1>
+<p class="font-label-lg text-label-lg text-arcade-pink tracking-widest uppercase mb-8 flex items-center">
+<span class="material-symbols-outlined mr-2">code</span>
+              FULL STACK WEB DEVELOPER
+            </p>
+<div class="flex flex-col sm:flex-row gap-6 w-full">
+<a class="flex-1 bg-matrix-lime text-abyss-black px-8 py-4 font-label-lg text-label-lg uppercase font-extrabold text-center hover:scale-105 transition-transform active:scale-95 shadow-[0_0_20px_rgba(57,255,20,0.5)] glitch-hover" href="#projects">
+                PRESS START
+              </a>
+<a class="flex-1 border-2 border-primary text-primary px-8 py-4 font-label-lg text-label-lg uppercase font-bold text-center hover:bg-primary hover:text-abyss-black transition-all" href="#contact">
+                VIEW SPECS
+              </a>
+</div>
+</div>
+<div class="mt-8 flex gap-4 text-primary/40 font-label-sm text-label-sm uppercase">
+<span>LEVEL 24</span>
+<span>|</span>
+<span>EXP 5+ YRS</span>
+<span>|</span>
+<span>HP 100/100</span>
+</div>
+</div>
+</div>
+<!-- Scroll Indicator -->
+<div class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce flex flex-col items-center gap-2">
+<span class="text-label-sm font-label-sm uppercase text-matrix-lime">SCROLL_DOWN</span>
+<span class="material-symbols-outlined text-matrix-lime">keyboard_double_arrow_down</span>
+</div>
+</section>
+<!-- 2. Mission Log (Projects) -->
+<section class="py-24 bg-surface-container-low pixel-grid" id="projects">
+<div class="max-w-max-width mx-auto px-margin-desktop">
+<div class="flex items-center gap-6 mb-16 border-l-8 border-arcade-pink pl-6">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-arcade-pink uppercase tracking-tighter">MISSION LOG</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase">Archive of successfully deployed operations</p>
+</div>
+<div class="flex-grow border-b border-arcade-pink/30"></div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+<!-- Project 1: E-Commerce API -->
+<div class="group relative bg-abyss-black border border-surface-variant hover:neon-border transition-all duration-300 overflow-hidden flex flex-col">
+<div class="relative h-48 overflow-hidden">
+<img alt="E-Commerce API" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 scale-105 group-hover:scale-100" src="https://lh3.googleusercontent.com/aida/AP1WRLtptdVEl9dbgnjdzIcMh674Pi5XHKFiD5yVPuE9t0D1ruvxnA1-2anq-qNS1p-ftR7k2kcWZjNuvq6A3YC1Ffv_mpGEpdqTHpO-f2eFPPO1fpjZBcxtmXXXM3uh-D40_sPNyGzKV3n-2jC7UMI7qJEDEo54U3yqbYeIUgtZfluUcrkrIEqQo-kEkvd5rRMu2V8F-PTn-RTKjj7oYs80Le5aFw9v7ZLK2hvWY38lgWRfIOv0ti--eLeA2JA"/>
+<div class="absolute inset-0 bg-gradient-to-t from-abyss-black to-transparent opacity-60"></div>
+<div class="absolute top-4 right-4 bg-abyss-black/80 px-2 py-1 text-[10px] font-label-sm text-matrix-lime border border-matrix-lime uppercase">SUCCESS</div>
+</div>
+<div class="p-6 flex flex-col flex-grow">
+<div class="flex justify-between items-start mb-4">
+<h3 class="font-headline-md text-headline-md text-primary leading-tight">E-Commerce API</h3>
+<span class="material-symbols-outlined text-arcade-pink" style="font-variation-settings: 'FILL' 1;">api</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6 flex-grow">Robust backend infrastructure for high-scale retail operations. Featuring JWT auth and complex inventory management logic.</p>
+<div class="flex gap-2 flex-wrap mb-6">
+<span class="bg-surface-indigo px-3 py-1 text-[10px] font-label-lg text-on-background border border-surface-variant">NODE.JS</span>
+<span class="bg-surface-indigo px-3 py-1 text-[10px] font-label-lg text-on-background border border-surface-variant">MONGODB</span>
+</div>
+<button class="w-full py-2 border border-primary/20 text-primary hover:bg-primary/10 font-label-lg text-label-lg uppercase tracking-widest transition-all">
+                ACCESS_FILE
+              </button>
+</div>
+</div>
+<!-- Project 2: Course Booking API -->
+<div class="group relative bg-abyss-black border border-surface-variant hover:neon-border transition-all duration-300 overflow-hidden flex flex-col">
+<div class="relative h-48 overflow-hidden">
+<img alt="Course Booking API" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 scale-105 group-hover:scale-100" src="https://lh3.googleusercontent.com/aida/AP1WRLvoiGS3SWqPEs_Byw23nvV0lnhiDFlwZ7v3SwXHRKrW2AKvJXmkWH86enYIWnhdXFqB_KAxBzslY0QdQEpFFlfmZjHag9c0Yk_oyth6uE0Ui5dko_IgNTeeQBa6bNxzmyUgaWOh00AB6BahlwvtWOF_4Q8FQ9d_6J9NKcwvyzf3dg6MHAzXi83AWFZCWooqu_x2X5W4dixsV-54vxhygs22o9NmnabHOyD1CwEEiRfoS6ysSXRg35uKygY"/>
+<div class="absolute inset-0 bg-gradient-to-t from-abyss-black to-transparent opacity-60"></div>
+</div>
+<div class="p-6 flex flex-col flex-grow">
+<div class="flex justify-between items-start mb-4">
+<h3 class="font-headline-md text-headline-md text-primary leading-tight">Course Booking API</h3>
+<span class="material-symbols-outlined text-arcade-pink" style="font-variation-settings: 'FILL' 1;">terminal</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6 flex-grow">Scalable course management system with automated scheduling and user enrollment pipelines.</p>
+<div class="flex gap-2 flex-wrap mb-6">
+<span class="bg-surface-indigo px-3 py-1 text-[10px] font-label-lg text-on-background border border-surface-variant">EXPRESS</span>
+<span class="bg-surface-indigo px-3 py-1 text-[10px] font-label-lg text-on-background border border-surface-variant">REDIS</span>
+</div>
+<button class="w-full py-2 border border-primary/20 text-primary hover:bg-primary/10 font-label-lg text-label-lg uppercase tracking-widest transition-all">
+                ACCESS_FILE
+              </button>
+</div>
+</div>
+<!-- Project 3: Course Booking App -->
+<div class="group relative bg-abyss-black border border-surface-variant hover:neon-border transition-all duration-300 overflow-hidden flex flex-col">
+<div class="relative h-48 overflow-hidden">
+<img alt="Course Booking App" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 scale-105 group-hover:scale-100" src="https://lh3.googleusercontent.com/aida/AP1WRLuzpK7Lb6ZjLCLuG6gHbd0pNkaKrPyn8QO_VXlIu_j5MVwuoFVBzuy7LSFgcFPdeK7uPCxaWZ_a2FWyyl_CNdoMtSvYIx3YTIIlfrwwAjAHPCudTL3grRZHiJg0ZzdkRnupwHoPl7hvcBU4nC6J84qS8575S_Vrge8-P-LJhRmfbmd-EaHcURp_rfsRodGARCjLa2KZKhaLE5UsGX08eRDPNgL4vX5JcppLAnUQryUFbvF_u3fiOgGl2k8"/>
+<div class="absolute inset-0 bg-gradient-to-t from-abyss-black to-transparent opacity-60"></div>
+</div>
+<div class="p-6 flex flex-col flex-grow">
+<div class="flex justify-between items-start mb-4">
+<h3 class="font-headline-md text-headline-md text-primary leading-tight">Course Booking App</h3>
+<span class="material-symbols-outlined text-arcade-pink" style="font-variation-settings: 'FILL' 1;">devices</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6 flex-grow">Dynamic React-based frontend providing a seamless user experience for students and instructors.</p>
+<div class="flex gap-2 flex-wrap mb-6">
+<span class="bg-surface-indigo px-3 py-1 text-[10px] font-label-lg text-on-background border border-surface-variant">REACT</span>
+<span class="bg-surface-indigo px-3 py-1 text-[10px] font-label-lg text-on-background border border-surface-variant">TAILWIND</span>
+</div>
+<button class="w-full py-2 border border-primary/20 text-primary hover:bg-primary/10 font-label-lg text-label-lg uppercase tracking-widest transition-all">
+                ACCESS_FILE
+              </button>
+</div>
+</div>
+<!-- Project 4: Airline System -->
+<div class="group relative bg-abyss-black border border-surface-variant hover:neon-border transition-all duration-300 overflow-hidden flex flex-col">
+<div class="relative h-48 overflow-hidden">
+<img alt="Airline System" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 scale-105 group-hover:scale-100" src="https://lh3.googleusercontent.com/aida/AP1WRLuiCj2EPoAj_BIce2Y5IUWvUGUU7YVPRzrGK3Di90e-0mHSQyMvHSkftA583U77946JfIXttqKrwlgSbLtdADiF3kP0nvfwM8jLslN_Za3lB3svGVKXJ5TpBrlSE9yY6Tn8dQSv2ocjf6GP8-ldKsqlJlxUvo0M7kCIbrILbKlymwoEFdZVvIFYA8xWAQhVJidu8IMWHxe59p9hcA81079-hwEhEEsbE7awb-O8g5yfbmb4SbyCriePtVU"/>
+<div class="absolute inset-0 bg-gradient-to-t from-abyss-black to-transparent opacity-60"></div>
+</div>
+<div class="p-6 flex flex-col flex-grow">
+<div class="flex justify-between items-start mb-4">
+<h3 class="font-headline-md text-headline-md text-primary leading-tight">Airline System</h3>
+<span class="material-symbols-outlined text-arcade-pink" style="font-variation-settings: 'FILL' 1;">flight_takeoff</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6 flex-grow">Complex ticketing and seating management system for commercial aviation simulation.</p>
+<div class="flex gap-2 flex-wrap mb-6">
+<span class="bg-surface-indigo px-3 py-1 text-[10px] font-label-lg text-on-background border border-surface-variant">POSTGRES</span>
+<span class="bg-surface-indigo px-3 py-1 text-[10px] font-label-lg text-on-background border border-surface-variant">PYTHON</span>
+</div>
+<button class="w-full py-2 border border-primary/20 text-primary hover:bg-primary/10 font-label-lg text-label-lg uppercase tracking-widest transition-all">
+                ACCESS_FILE
+              </button>
+</div>
+</div>
+<!-- Project 5: Flight Prototype -->
+<div class="group relative bg-abyss-black border border-surface-variant hover:neon-border transition-all duration-300 overflow-hidden flex flex-col">
+<div class="relative h-48 overflow-hidden">
+<img alt="Flight Prototype" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 scale-105 group-hover:scale-100" src="https://lh3.googleusercontent.com/aida/AP1WRLs8lMhSOUEdi6ASFQe89HKDwxISpmmNHjJxhfPJ52leZnENvsSDqxopiGPH7B50Izr2fYKynbhfRjxtAZDus1c_OEAPp3hRs5wq2UcQW4-bSu4lgekRaDUR7fh0Egof-1GSHc2N50f2DmCwhk3TH5b-ie6kBgsfwwMy3HmUHSizEalD3hB9GY3a-e-jimliBPqNxc-moGocLFu-vae5OGPywcxBu58SXJVpf0IU_7YSrbvzVhRkbfY3Le8"/>
+<div class="absolute inset-0 bg-gradient-to-t from-abyss-black to-transparent opacity-60"></div>
+</div>
+<div class="p-6 flex flex-col flex-grow">
+<div class="flex justify-between items-start mb-4">
+<h3 class="font-headline-md text-headline-md text-primary leading-tight">Flight Prototype</h3>
+<span class="material-symbols-outlined text-arcade-pink" style="font-variation-settings: 'FILL' 1;">rocket</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6 flex-grow">Experimental UI/UX design for real-time telemetry and navigation dashboards.</p>
+<div class="flex gap-2 flex-wrap mb-6">
+<span class="bg-surface-indigo px-3 py-1 text-[10px] font-label-lg text-on-background border border-surface-variant">THREE.JS</span>
+<span class="bg-surface-indigo px-3 py-1 text-[10px] font-label-lg text-on-background border border-surface-variant">GLSL</span>
+</div>
+<button class="w-full py-2 border border-primary/20 text-primary hover:bg-primary/10 font-label-lg text-label-lg uppercase tracking-widest transition-all">
+                ACCESS_FILE
+              </button>
+</div>
+</div>
+<!-- Project 6: Bonus System -->
+<div class="group relative bg-abyss-black border border-surface-variant hover:neon-border transition-all duration-300 overflow-hidden flex flex-col">
+<div class="relative h-48 overflow-hidden">
+<img alt="Systems Integration" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 scale-105 group-hover:scale-100" src="https://lh3.googleusercontent.com/aida/AP1WRLutJSxPNJ-lfL3BrKf01JxlxHlpYo7ZULpz93elprtiTDKxyNjEa79g-ctGnSF3ka_cgjVSeQ9s7WR1RaE-6FFEqFIdAozLRrHD4b6VSlSKryKs951zMpLTnusfbP-k_QVntfbYIH8xAEunZ7sC_GICFgTke319jmDuHBcCnux97UrampT48Dh0Th-JyDK17zSlgOJamP15jfz6j4Wk1magcs8l0Fu5I3a_u3tA8jw08l_uDq7rpYbC9oQ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-abyss-black to-transparent opacity-60"></div>
+</div>
+<div class="p-6 flex flex-col flex-grow">
+<div class="flex justify-between items-start mb-4">
+<h3 class="font-headline-md text-headline-md text-primary leading-tight">Systems Integration</h3>
+<span class="material-symbols-outlined text-arcade-pink" style="font-variation-settings: 'FILL' 1;">hub</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6 flex-grow">Interlinking disparate legacy systems into a unified microservices architecture.</p>
+<div class="flex gap-2 flex-wrap mb-6">
+<span class="bg-surface-indigo px-3 py-1 text-[10px] font-label-lg text-on-background border border-surface-variant">DOCKER</span>
+<span class="bg-surface-indigo px-3 py-1 text-[10px] font-label-lg text-on-background border border-surface-variant">K8S</span>
+</div>
+<button class="w-full py-2 border border-primary/20 text-primary hover:bg-primary/10 font-label-lg text-label-lg uppercase tracking-widest transition-all">
+                ACCESS_FILE
+              </button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. Inventory Slots (Tools) -->
+<section class="py-24 bg-abyss-black" id="tools">
+<div class="max-w-max-width mx-auto px-margin-desktop">
+<div class="flex flex-col items-center mb-20 text-center">
+<h2 class="font-headline-lg text-headline-lg text-primary uppercase tracking-[0.2em] mb-4">INVENTORY SLOTS</h2>
+<div class="w-24 h-1 bg-primary mb-4"></div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase">Equipped skillsets for modern development</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+<!-- Front End Slot -->
+<div class="group relative flex flex-col items-center">
+<div class="relative w-full aspect-video neon-border-pink mb-8 overflow-hidden">
+<img alt="Front End Tech" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" src="https://lh3.googleusercontent.com/aida/AP1WRLtV1y1EXGK2z68y2eOgxDwI9SJ1K9Cl69TMZZiV6Sotu_-DXPrOIfRqFpFERuKIiGXX9nIr9kZEjEeOfqSMRP17pVPud-l4gkdY9CPSjUAGT5TwV1mUxBbBatKFT-jXCveBWLhzMCK21wPgp9BOKQPxRwKWYuSkdy2wbHDWF0R9i6ZbuhEt56t9mzehsw2Sl5_hN-3VJBMpW5xmRRjLaFHGVW90bABTYbWVHWcr7BmY51-SRe7V7OmjfHQ"/>
+<div class="absolute inset-0 flex items-center justify-center bg-abyss-black/40 group-hover:bg-transparent transition-colors">
+<h3 class="font-display-lg text-headline-lg text-arcade-pink uppercase tracking-tighter glow-text-pink drop-shadow-[0_0_10px_#FF00FF]">FRONT_END</h3>
+</div>
+</div>
+<div class="w-full space-y-4">
+<div class="flex justify-between border-b border-surface-variant pb-2">
+<span class="font-label-lg text-label-lg text-on-background">HTML5 / CSS3</span>
+<span class="font-label-lg text-label-lg text-arcade-pink">LVL 99</span>
+</div>
+<div class="flex justify-between border-b border-surface-variant pb-2">
+<span class="font-label-lg text-label-lg text-on-background">JAVASCRIPT (ES6+)</span>
+<span class="font-label-lg text-label-lg text-arcade-pink">LVL 95</span>
+</div>
+<div class="flex justify-between border-b border-surface-variant pb-2">
+<span class="font-label-lg text-label-lg text-on-background">REACT / NEXT.JS</span>
+<span class="font-label-lg text-label-lg text-arcade-pink">LVL 90</span>
+</div>
+<div class="flex justify-between border-b border-surface-variant pb-2">
+<span class="font-label-lg text-label-lg text-on-background">TAILWIND CSS</span>
+<span class="font-label-lg text-label-lg text-arcade-pink">LVL 92</span>
+</div>
+</div>
+</div>
+<!-- Back End Slot -->
+<div class="group relative flex flex-col items-center">
+<div class="relative w-full aspect-video neon-border mb-8 overflow-hidden">
+<img alt="Back End Tech" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" src="https://lh3.googleusercontent.com/aida/AP1WRLvsWJ2cCgAC6j6fmAU9jLzaG5tavYUImfeeLF52Vp501WOeyzqJpqGPzbxjtVhz1WTsWlJ5S01Fgu2fBoE2dDJ4Ga9gKzuNFPwQgd8BViAFh3vJds1HljydieIlTZrvPxz07iu08X9GPi1htWvzLk-dRCxQXktcrh2m5r21fS8lSg4kTTN7C0_eyn9Xj6Je-2f95IKVFiRQdZ6dPSZHuUIoZDWyK4bueZB-Kv40Iz92C95sqRSmS0tirA"/>
+<div class="absolute inset-0 flex items-center justify-center bg-abyss-black/40 group-hover:bg-transparent transition-colors">
+<h3 class="font-display-lg text-headline-lg text-primary uppercase tracking-tighter glow-text-blue drop-shadow-[0_0_10px_#00f2ff]">BACK_END</h3>
+</div>
+</div>
+<div class="w-full space-y-4">
+<div class="flex justify-between border-b border-surface-variant pb-2">
+<span class="font-label-lg text-label-lg text-on-background">NODE.JS / EXPRESS</span>
+<span class="font-label-lg text-label-lg text-primary">LVL 94</span>
+</div>
+<div class="flex justify-between border-b border-surface-variant pb-2">
+<span class="font-label-lg text-label-lg text-on-background">PYTHON / DJANGO</span>
+<span class="font-label-lg text-label-lg text-primary">LVL 88</span>
+</div>
+<div class="flex justify-between border-b border-surface-variant pb-2">
+<span class="font-label-lg text-label-lg text-on-background">MONGODB / SQL</span>
+<span class="font-label-lg text-label-lg text-primary">LVL 92</span>
+</div>
+<div class="flex justify-between border-b border-surface-variant pb-2">
+<span class="font-label-lg text-label-lg text-on-background">RESTFUL APIs</span>
+<span class="font-label-lg text-label-lg text-primary">LVL 96</span>
+</div>
+</div>
+</div>
+<!-- Tools Slot -->
+<div class="group relative flex flex-col items-center">
+<div class="relative w-full aspect-video border border-matrix-lime shadow-[0_0_10px_rgba(57,255,20,0.3)] mb-8 overflow-hidden">
+<img alt="System Tools" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" src="https://lh3.googleusercontent.com/aida/AP1WRLvWUcRy_DlYpdZko2AwWDKl_jzhTlrsdKZxor-vDvnpbQT8btwFBv6owiHcCr7b8OF5aH6raFKmhiz6hPAr4sqdmuJii7FBpHI5ssEXq3OpHE8DtDuInLrONJ7xKJkFHdJqPI9BwW1PGXr2mw-3YBJ32yxg5aARBABzfHoZi-vfL4eqCttLVofpLVUZTqgMGxcMSrTJ3CFOVRdhIkIJEpx7Nu30nBgT11dvRWM9wRSQ7GHm2KmaK5cVVQ"/>
+<div class="absolute inset-0 flex items-center justify-center bg-abyss-black/40 group-hover:bg-transparent transition-colors">
+<h3 class="font-display-lg text-headline-lg text-matrix-lime uppercase tracking-tighter glow-text-lime drop-shadow-[0_0_10px_#39FF14]">UTILITIES</h3>
+</div>
+</div>
+<div class="w-full space-y-4">
+<div class="flex justify-between border-b border-surface-variant pb-2">
+<span class="font-label-lg text-label-lg text-on-background">GIT / GITHUB</span>
+<span class="font-label-lg text-label-lg text-matrix-lime">MAX</span>
+</div>
+<div class="flex justify-between border-b border-surface-variant pb-2">
+<span class="font-label-lg text-label-lg text-on-background">DOCKER</span>
+<span class="font-label-lg text-label-lg text-matrix-lime">LVL 85</span>
+</div>
+<div class="flex justify-between border-b border-surface-variant pb-2">
+<span class="font-label-lg text-label-lg text-on-background">AWS / CLOUD</span>
+<span class="font-label-lg text-label-lg text-matrix-lime">LVL 80</span>
+</div>
+<div class="flex justify-between border-b border-surface-variant pb-2">
+<span class="font-label-lg text-label-lg text-on-background">POSTMAN</span>
+<span class="font-label-lg text-label-lg text-matrix-lime">LVL 98</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 4. Mission Request (Contact) -->
+<section class="py-24 bg-surface-container relative" id="contact">
+
+<div class="max-w-max-width mx-auto px-margin-desktop relative z-10">
+<div class="flex flex-col lg:flex-row gap-16">
+<!-- Left: Contact Info -->
+<div class="lg:w-1/3">
+<h2 class="font-headline-lg text-headline-lg text-matrix-lime uppercase mb-8 tracking-tighter">CONTACT_INTEL</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-12">Established secure communication protocols for project collaboration and recruitment inquiries.</p>
+<div class="space-y-8">
+<div class="flex items-center gap-6 group">
+<div class="w-12 h-12 flex items-center justify-center neon-border group-hover:bg-primary/20 transition-all">
+<span class="material-symbols-outlined text-primary">mail</span>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase">SECURE_MAIL</p>
+<p class="font-label-lg text-label-lg text-primary uppercase">EROLBABAS@DEV_OS.COM</p>
+</div>
+</div>
+<div class="flex items-center gap-6 group">
+<div class="w-12 h-12 flex items-center justify-center neon-border group-hover:bg-primary/20 transition-all">
+<span class="material-symbols-outlined text-primary">location_on</span>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase">CURRENT_COORDS</p>
+<p class="font-label-lg text-label-lg text-primary uppercase">MANILA, PHILIPPINES</p>
+</div>
+</div>
+<div class="flex items-center gap-6 group">
+<div class="w-12 h-12 flex items-center justify-center neon-border group-hover:bg-primary/20 transition-all">
+<span class="material-symbols-outlined text-primary">link</span>
+</div>
+<div class="flex gap-4">
+<a class="text-primary hover:text-arcade-pink transition-colors" href="#">LINKEDIN</a>
+<span class="text-on-surface-variant">/</span>
+<a class="text-primary hover:text-arcade-pink transition-colors" href="#">GITHUB</a>
+</div>
+</div>
+</div>
+</div>
+<!-- Right: Terminal Form -->
+<div class="lg:w-2/3">
+<div class="bg-abyss-black p-8 border-2 border-surface-variant shadow-[0_0_30px_rgba(0,0,0,0.5)]">
+<div class="flex items-center gap-2 mb-6 border-b border-surface-variant pb-4">
+<div class="flex gap-2">
+<div class="w-3 h-3 rounded-full bg-error"></div>
+<div class="w-3 h-3 rounded-full bg-tertiary-fixed-dim"></div>
+<div class="w-3 h-3 rounded-full bg-matrix-lime"></div>
+</div>
+<div class="flex-grow text-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant">MISSION_REQUEST_TERMINAL</span>
+</div>
+</div>
+<form class="space-y-6">
+<div>
+<label class="block font-label-lg text-label-lg text-matrix-lime uppercase mb-2">&gt; IDENTIFY_SELF</label>
+<input class="w-full bg-surface-dim border-b-2 border-matrix-lime text-primary font-body-md py-3 px-4 focus:outline-none focus:ring-0 focus:border-arcade-pink transition-all placeholder:text-primary/20" placeholder="USER_NAME..." type="text"/>
+</div>
+<div>
+<label class="block font-label-lg text-label-lg text-matrix-lime uppercase mb-2">&gt; CHANNEL_FREQUENCY</label>
+<input class="w-full bg-surface-dim border-b-2 border-matrix-lime text-primary font-body-md py-3 px-4 focus:outline-none focus:ring-0 focus:border-arcade-pink transition-all placeholder:text-primary/20" placeholder="EMAIL_ADDRESS..." type="email"/>
+</div>
+<div>
+<label class="block font-label-lg text-label-lg text-matrix-lime uppercase mb-2">&gt; ENCRYPTED_MESSAGE</label>
+<textarea class="w-full bg-surface-dim border-b-2 border-matrix-lime text-primary font-body-md py-3 px-4 focus:outline-none focus:ring-0 focus:border-arcade-pink transition-all placeholder:text-primary/20" placeholder="INITIATE_MESSAGE_SEQUENCE..." rows="4"></textarea>
+</div>
+<button class="group relative w-full overflow-hidden bg-primary py-4 text-abyss-black font-label-lg text-label-lg uppercase font-black hover:bg-matrix-lime transition-all" type="submit">
+<span class="relative z-10 flex items-center justify-center gap-2">
+                    TRANSMIT_REQUEST
+                    <span class="terminal-cursor"></span>
+</span>
+<div class="absolute inset-0 translate-y-full group-hover:translate-y-0 bg-white/20 transition-transform"></div>
+</button>
+</form>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer (Shared Component) -->
+<footer class="w-full py-8 px-margin-desktop flex flex-col md:flex-row justify-between items-center gap-4 bg-surface-dim border-t-2 border-surface-variant">
+<div class="font-label-lg text-label-lg text-arcade-pink">DEV_OS v1.0</div>
+<div class="flex gap-8">
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-matrix-lime" href="#">TERMINAL</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-matrix-lime" href="#">SOURCE</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-matrix-lime" href="#">SIGNAL</a>
+</div>
+<div class="font-label-sm text-label-sm text-on-surface">© 199X DEV_OS. ALL RIGHTS RESERVED.</div>
+</footer>
+<script>
+    // Smooth scrolling for navigation links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.querySelector(this.getAttribute('href')).scrollIntoView({
+          behavior: 'smooth'
+        });
+      });
+    });
+
+    // Simple terminal-style interaction for forms
+    const inputs = document.querySelectorAll('input, textarea');
+    inputs.forEach(input => {
+      input.addEventListener('focus', () => {
+        const label = input.previousElementSibling;
+        if(label) label.classList.add('glow-text-lime');
+      });
+      input.addEventListener('blur', () => {
+        const label = input.previousElementSibling;
+        if(label) label.classList.remove('glow-text-lime');
+      });
+    });
+  </script>
+</body></html>
